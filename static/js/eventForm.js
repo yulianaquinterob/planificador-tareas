@@ -12,7 +12,6 @@ const eventForm = {
         };
         this.modalElement = document.getElementById('eventModal');
         this.modalLabel = document.getElementById('eventModalLabel');
-        this.subtitle = document.getElementById('event-form-subtitle');
         this.submitButton = document.getElementById('event-submit');
         this.status = document.getElementById('event-form-status');
 
@@ -45,7 +44,6 @@ const eventForm = {
         this.form.reset();
         this.dateInput.value = getLocalDate();
         this.modalLabel.textContent = 'Agregar evento';
-        this.subtitle.textContent = 'Nuevo recordatorio';
         this.submitButton.textContent = 'Guardar evento';
         this.status.textContent = '';
 
@@ -70,7 +68,6 @@ const eventForm = {
         document.getElementById('place').value = event.lugar;
         document.getElementById('note').value = event.nota;
         this.modalLabel.textContent = 'Actualizar evento';
-        this.subtitle.textContent = 'Editar recordatorio';
         this.submitButton.textContent = 'Guardar cambios';
         this.status.textContent = '';
 

@@ -16,12 +16,41 @@ body {
     background: var(--app-bg);
 }
 
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 52px;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -.04em;
+    text-decoration: none;
+}
+
+.brand-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .1);
+    color: #54ddf4;
+    font-size: 21px;
+}
+
 .mb-1{
     color: var(--vivid-royal);
 }
 #btn-open-modal  {
-    background: var(--linear-gradient) !important ;
-    border-color: var(--linear-gradient);
+    background: linear-gradient(100deg, var(--neon-pink) 0%, #9a1bc0 52%, var(--electric-sapphire) 100%); ;
+    box-shadow: 0 8px 16px rgba(113, 34, 182, .2);
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
     
 }
 
@@ -33,6 +62,7 @@ body {
 #calendar-drawer{
     color: var(--indigo-bloom) !important;
     border-color: var(--indigo-bloom);
+    border-radius: 12px;
 
 }
 #calendar-drawer:hover{
@@ -69,7 +99,7 @@ body {
 }
 
 #column-to-do{
-    background-image: url('/static/img/to-do.png');
+    background-image: url('./static/img/to-do.png');
     background-position: center;
     background-size: 70%;
     background-repeat: no-repeat; 
@@ -77,14 +107,14 @@ body {
 }
 
 #column-process{
-    background-image: url('/static/img/process.png');
+    background-image: url('./static/img/process.png');
     background-position: center;
     background-size: 70%;
     background-repeat: no-repeat; 
 
 }
 #column-revision{
-    background-image: url('/static/img/revision.png');
+    background-image: url('./static/img/revision.png');
     background-position: center;
     background-size: 60%;
     background-repeat: no-repeat; 
@@ -137,6 +167,7 @@ body {
     color: var(--indigo-bloom);
     background-color: transparent;
     border-color: transparent;
+    border-radius: 12px;
 }
 .btn-secondary:hover{
     color: var(--indigo-bloom);
@@ -147,6 +178,7 @@ body {
 .btn-primary{
     background-color: var(--neon-pink) !important;
     border-color: var(--neon-pink) !important;
+    border-radius: 12px;
 }
 
 .btn-primary:hover{
@@ -157,6 +189,7 @@ body {
 .btn-danger{
    background-color: var(--vivid-royal) !important;
    border-color: var(--vivid-royal) !important;
+   border-radius: 12px;
 }
 
 .btn-danger:hover{
