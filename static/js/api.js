@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://flujo-backend-production.up.railway.app';
+const API_BASE_URL = 'https://flujo-backend-production.up.railway.app/api';
 
 
 async function apiFetch(endpoint, options = {}) {
