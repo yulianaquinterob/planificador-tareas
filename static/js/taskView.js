@@ -11,10 +11,10 @@ const taskView = {
             event.dataTransfer.setData('text/plain', task.id);
         });
 
-        cardClone.querySelector('.card-title').textContent = task.titulo;
-        cardClone.querySelector('.card-person').textContent = task.responsable;
-        cardClone.querySelector('.card-description').textContent = task.descripcion;
-        cardClone.querySelector('.card-date').textContent = task.fechaDeEntrega;
+        cardClone.querySelector('.card-title').textContent = task.title;
+        cardClone.querySelector('.card-person').textContent = task.assigneeName;
+        cardClone.querySelector('.card-description').textContent = task.description;
+        cardClone.querySelector('.card-date').textContent = task.date;
 
         cardClone.querySelector('.btn-delete').addEventListener('click', () => {
             taskManager.deleteTask(task.id);
@@ -24,7 +24,8 @@ const taskView = {
             openTaskForEdit(task);
         });
 
-        const targetColumn = document.querySelector(`#column-${task.estado} .tasks-list`);
+        const normalizedStatus = task.status.toLowerCase().replace('_', '-');
+        const targetColumn = document.querySelector(`#column-${normalizedStatus} .tasks-list`);
         if (targetColumn) {
             targetColumn.appendChild(cardClone);
         }
@@ -44,14 +45,14 @@ const taskView = {
 
     updateCountersBadges(tasks) {
         const statesMap = {
-            'to-do': 'column-to-do',
-            process: 'column-process',
-            revision: 'column-revision',
-            done: 'column-done'
+            TO_DO: 'column-to-do',
+            PROCESS: 'column-process',
+            REVISION: 'column-revision',
+            DONE: 'column-done'
         };
 
         Object.keys(statesMap).forEach((status) => {
-            const count = tasks.filter(task => task.estado === status).length;
+            const count = tasks.filter(task => task.status === status).length;
             const column = document.getElementById(statesMap[status]);
             if (column) {
                 const badge = column.querySelector('.badge');
@@ -66,7 +67,7 @@ const taskView = {
             column.addEventListener('drop', (event) => {
                 event.preventDefault();
                 const taskId = parseInt(event.dataTransfer.getData('text/plain'));
-                const newStatus = column.id.replace('column-', '');
+                const newStatus = column.id.replace('column-', '').toUpperCase().replace('-', '_');
 
                 taskManager.updateTask(taskId, newStatus);
                 this.moveTaskCard(taskId, column);

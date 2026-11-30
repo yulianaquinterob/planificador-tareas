@@ -62,11 +62,11 @@ const eventForm = {
 
     openForEdit(event) {
         this.editingEventId = event.id;
-        this.fields.title.value = event.titulo;
-        this.fields.date.value = event.fecha;
-        this.fields.hour.value = event.hora;
-        document.getElementById('place').value = event.lugar;
-        document.getElementById('note').value = event.nota;
+        this.fields.title.value = event.title || '';
+        this.fields.date.value = event.date || '';
+        this.fields.hour.value = (event.time || '').slice(0, 5);
+        document.getElementById('place').value = event.place || '';
+        document.getElementById('note').value = event.note || '';
         this.modalLabel.textContent = 'Actualizar evento';
         this.submitButton.textContent = 'Guardar cambios';
         this.status.textContent = '';
@@ -108,7 +108,7 @@ const eventForm = {
         return true;
     },
 
-    submit(event) {
+    async submit(event) {
         event.preventDefault();
         this.status.textContent = '';
 
@@ -122,16 +122,16 @@ const eventForm = {
 
         const formData = {
             title: this.fields.title?.value.trim() || '',
-            hour: this.fields.hour?.value || '',
-            place: document.getElementById('place')?.value || '',
-            note: document.getElementById('note')?.value || '',
-            date: this.dateInput?.value || ''
+            date: this.dateInput?.value || '',
+            time: this.fields.hour?.value || null,
+            place: document.getElementById('place')?.value.trim() || '',
+            note: document.getElementById('note')?.value.trim() || ''
         };
 
         try {
             const savedEvent = this.editingEventId === null
-                ? calendarManager.addEvent(formData)
-                : calendarManager.updateEvent(this.editingEventId, formData);
+                ? await calendarManager.addEvent(formData)
+                : await calendarManager.updateEvent(this.editingEventId, formData);
 
             if (savedEvent) {
                 bootstrap.Modal.getOrCreateInstance(this.modalElement).hide();
@@ -140,7 +140,7 @@ const eventForm = {
             }
         } catch (error) {
             console.error('No se pudo guardar el evento.', error);
-            this.status.textContent = 'No se pudo guardar el evento. Inténtalo de nuevo.';
+            this.status.textContent = error.message || 'No se pudo guardar el evento. Inténtalo de nuevo.';
         }
     }
 };

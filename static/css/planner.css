@@ -1,0 +1,208 @@
+
+:root {
+    font-family: "DM Sans", "Inter", sans-serif;
+  --neon-pink: #f72585;
+  --indigo-bloom: #7209b7;
+  --vivid-royal: #3a0ca3;
+  --electric-sapphire: #4361ee;
+  --sky-aqua: #4cc9f0;
+  --app-bg: #f7f8ff;
+  
+}
+
+
+body {
+    background: var(--app-bg);
+}
+
+#btn-logout {
+    color: var(--indigo-bloom);
+    border-color: var(--indigo-bloom);
+    background-color: transparent;
+    transition: all 0.2s ease;
+}
+
+#btn-logout:hover {
+    color: #ffffff;
+    background-color: var(--indigo-bloom);
+    border-color: var(--indigo-bloom);
+}
+
+.mb-1{
+    color: var(--vivid-royal);
+}
+#btn-open-modal  {
+    background: linear-gradient(100deg, var(--neon-pink) 0%, #9a1bc0 52%, var(--electric-sapphire) 100%); ;
+    box-shadow: 0 8px 16px rgba(113, 34, 182, .2);
+    border: 0;
+    border-radius: 12px;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+    
+}
+
+#btn-open-modal:hover {
+    transform: translateY(-0.1rem);
+
+}
+
+#calendar-drawer{
+    color: var(--indigo-bloom) !important;
+    border-color: var(--indigo-bloom);
+    border-radius: 12px;
+
+}
+#calendar-drawer:hover{
+    transform: translateY(-0.1rem);
+
+}
+
+
+.offcanvas-header{
+    background-color: var(--indigo-bloom) !important;
+}
+
+.offcanvas-title{
+    color: var(--app-bg) !important;
+}
+.calendar-offcanvas {
+    width: 50vw !important;
+    max-width: 100% !important;
+}
+
+
+.calendar-frame {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    border: 0;
+}
+
+.task-column {
+    background-color: #f1f5f9;
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+}
+
+#column-to-do{
+    background-image: url('../img/to-do.png');
+    background-position: center;
+    background-size: 70%;
+    background-repeat: no-repeat; 
+
+}
+
+#column-process{
+    background-image: url('../img/process.png');
+    background-position: center;
+    background-size: 70%;
+    background-repeat: no-repeat; 
+
+}
+#column-revision{
+    background-image: url('../img/revision.png');
+    background-position: center;
+    background-size: 60%;
+    background-repeat: no-repeat; 
+
+}
+#column-done{
+    background-image: url('../img/hecho.png');
+    background-position: center;
+    background-size: 60%;
+    background-repeat: no-repeat; 
+
+}
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-grow: 1;
+}
+.badge{
+    background-color: #bebcbc !important;
+}
+
+
+.card-title {
+    color: #333;
+}
+
+.task-card {
+    background-color: #ffffff;
+    border-left: 4px solid var(--sky-aqua);
+    cursor: grab; /* Cambia el cursor a la manito*/
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+.modal-header{
+    background-color: var(--indigo-bloom) !important;
+}
+.modal-title{
+    color: var(--app-bg);
+}
+
+.btn-close{
+    background-color: var(--electric-sapphire);
+    
+}
+
+.btn-secondary{
+    color: var(--indigo-bloom);
+    background-color: transparent;
+    border-color: transparent;
+    border-radius: 12px;
+}
+.btn-secondary:hover{
+    color: var(--indigo-bloom);
+    background-color: transparent;
+    border-color: var(--indigo-bloom);
+}
+
+.btn-primary{
+    background-color: var(--neon-pink) !important;
+    border-color: var(--neon-pink) !important;
+    border-radius: 12px;
+}
+
+.btn-primary:hover{
+    background-color: var(--indigo-bloom) !important;
+    border-color: var(--indigo-bloom) !important;
+}
+
+.btn-danger{
+   background-color: var(--vivid-royal) !important;
+   border-color: var(--vivid-royal) !important;
+   border-radius: 12px;
+}
+
+.btn-danger:hover{
+    background-color: var(--electric-sapphire) !important;
+    border-color: var(--electric-sapphire) !important;
+}
+
+
+.error-message {
+    color: #dc2626;
+    font-size: 0.85rem;
+    min-height: 1.2rem;
+    margin-top: 4px;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+    border-color: #dc2626;
+}
+
+@media (max-width: 767.98px) {
+    .calendar-offcanvas {
+        width: 100vw !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+    }
+}

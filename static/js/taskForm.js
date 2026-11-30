@@ -56,11 +56,11 @@ const taskForm = {
 
     openForEdit(task) {
         this.editingTaskId = task.id;
-        this.fields.title.value = task.titulo;
-        this.fields.person.value = task.responsable;
-        this.fields.description.value = task.descripcion;
-        this.fields.date.value = task.fechaDeEntrega;
-        this.fields.state.value = task.estado;
+        this.fields.title.value = task.title;
+        this.fields.person.value = task.assigneeName;
+        this.fields.description.value = task.description;
+        this.fields.date.value = task.date;
+        this.fields.state.value = task.status;
         this.label.textContent = 'Actualizar tarea';
         this.submitButton.textContent = 'Guardar cambios';
         this.clearAllErrors();
@@ -99,7 +99,7 @@ const taskForm = {
             this.showError('title', 'El título debe tener al menos 8 caracteres.');
             isValid = false;
         } else if (title.length > 30) {
-            this.showError('title', 'El título no puede tener más de 20 caracteres.');
+            this.showError('title', 'El título no puede tener más de 30 caracteres.');
             isValid = false;
         }
 
@@ -136,7 +136,7 @@ const taskForm = {
             this.showError('date', 'Debes ingresar una fecha de entrega');
             isValid = false;
         } else if (date < today && (this.editingTaskId === null || date !== taskManager.getAllTasks()
-            .find(task => Number(task.id) === Number(this.editingTaskId))?.fechaDeEntrega)) {
+            .find(task => Number(task.id) === Number(this.editingTaskId))?.date)) {
             this.showError('date', 'La fecha de entrega no puede ser anterior al día de hoy');
             isValid = false;
         }
@@ -149,30 +149,30 @@ const taskForm = {
         return isValid;
     },
 
-    submit(event) {
+    async submit(event) {
         event.preventDefault();
         if (!this.validate()) return;
 
         const taskData = {
             title: this.fields.title.value.trim(),
-            person: this.fields.person.value.trim(),
+            assigneeName: this.fields.person.value.trim(),
             description: this.fields.description.value.trim(),
             date: this.fields.date.value.trim(),
-            state: this.fields.state.value.trim()
+            status: this.fields.state.value.trim()
         };
 
         try {
             if (this.editingTaskId === null) {
-                taskManager.addTask(taskData);
+                await taskManager.addTask(taskData);
             } else {
-                const updatedTask = taskManager.updateTaskDetails(this.editingTaskId, taskData);
+                const updatedTask = await taskManager.updateTaskDetails(this.editingTaskId, taskData);
                 if (!updatedTask) {
                     this.status.textContent = 'No se encontró la tarea que intentas actualizar.';
                     return;
                 }
             }
         } catch (error) {
-            this.status.textContent = 'No se pudo guardar la tarea. Inténtalo de nuevo.';
+            this.status.textContent = error.message || 'No se pudo guardar la tarea. Inténtalo de nuevo.';
             console.error('No se pudo guardar la tarea.', error);
             return;
         }

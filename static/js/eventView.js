@@ -34,14 +34,15 @@ const eventView = {
                 );
                 if (event) eventView.showEventCard(event);
             },
-            eventDrop: (info) => {
-                const event = calendarManager.events.find(
-                    savedEvent => Number(savedEvent.id) === Number(info.event.id)
-                );
-                if (event && info.event.startStr) {
-                    event.fecha = info.event.startStr.slice(0, 10);
-                    event.hora = info.event.allDay ? '' : info.event.startStr.slice(11, 16);
-                    calendarManager.saveToStorage();
+            eventDrop: async (info) => {
+                const newDate = info.event.startStr?.slice(0, 10);
+                if (!newDate) return;
+
+                try {
+                    await calendarManager.updateEventDate(info.event.id, newDate);
+                } catch (error) {
+                    console.error('No se pudo actualizar la fecha del evento:', error);
+                    info.revert();
                 }
             }
         });
@@ -62,24 +63,28 @@ const eventView = {
         const noteElement = cardClone.querySelector('.event-note');
         const dateElement = cardClone.querySelector('.event-date');
 
-        if (titleElement) titleElement.textContent = event.titulo;
-        if (hourElement) hourElement.textContent = event.hora || 'Sin hora';
-        if (placeElement) placeElement.textContent = event.lugar || 'Sin lugar';
-        if (noteElement) noteElement.textContent = event.nota || 'Sin nota';
+        if (titleElement) titleElement.textContent = event.title;
+        if (hourElement) hourElement.textContent = event.time ? event.time.slice(0, 5) : 'Sin hora';
+        if (placeElement) placeElement.textContent = event.place || 'Sin lugar';
+        if (noteElement) noteElement.textContent = event.note || 'Sin nota';
         if (dateElement) {
-            const date = new Date(`${event.fecha}T00:00:00`);
+            const date = new Date(`${event.date}T00:00:00`);
             dateElement.textContent = Number.isNaN(date.getTime())
-                ? event.fecha
+                ? event.date
                 : date.toLocaleDateString('es-ES', { dateStyle: 'long' });
         }
 
         const deleteButton = cardClone.querySelector('.btn-delete');
         if (deleteButton) {
-            deleteButton.addEventListener('click', () => {
-                calendarManager.deleteEvent(event.id);
-                bootstrap.Modal.getOrCreateInstance(
-                    document.getElementById('eventDetailsModal')
-                ).hide();
+            deleteButton.addEventListener('click', async () => {
+                try {
+                    await calendarManager.deleteEvent(event.id);
+                    bootstrap.Modal.getOrCreateInstance(
+                        document.getElementById('eventDetailsModal')
+                    ).hide();
+                } catch (error) {
+                    console.error('No se pudo eliminar el evento:', error);
+                }
             });
         }
 

@@ -6,19 +6,67 @@ document.addEventListener('DOMContentLoaded', () => {
     const emailInput = document.getElementById('email');
     const passwordToggle = document.getElementById('password-toggle');
     const status = document.getElementById('form-status');
+    const fields = {
+        name: nameInput,
+        email: emailInput,
+        password: passwordInput
+    };
+    const errorMessages = {
+        name: document.getElementById('name-error'),
+        email: document.getElementById('email-error'),
+        password: document.getElementById('password-error')
+    };
     const loginTab = document.getElementById('login-tab');
     const registerTab = document.getElementById('register-tab');
     const title = document.getElementById('form-title');
-    const eyebrow = document.getElementById('form-eyebrow');
     const description = document.getElementById('form-description');
     const submitButton = document.getElementById('submit-button');
     let mode = 'login';
 
-    const validateName = () => {
-        const onlyWhitespace = mode === 'register'
-            && nameInput.value.length > 0
-            && nameInput.value.trim().length === 0;
-        nameInput.setCustomValidity(onlyWhitespace ? 'Ingresa un nombre válido.' : '');
+    const clearError = (fieldName) => {
+        fields[fieldName].removeAttribute('aria-invalid');
+        errorMessages[fieldName].textContent = '';
+    };
+
+    const validateField = (fieldName) => {
+        const input = fields[fieldName];
+        let message = '';
+
+        if (input.disabled) {
+            clearError(fieldName);
+            return true;
+        }
+
+        if (fieldName === 'name' && !input.value.trim()) {
+            message = input.value ? 'Ingresa un nombre válido.' : 'Ingresa tu nombre.';
+        } else if (input.validity.valueMissing) {
+            const messages = {
+                name: 'Ingresa tu nombre.',
+                email: 'Ingresa tu correo electrónico.',
+                password: 'Ingresa tu contraseña.'
+            };
+            message = messages[fieldName];
+        } else if (
+            fieldName === 'email'
+            && (input.validity.typeMismatch || input.validity.patternMismatch)
+        ) {
+            message = 'Ingresa un correo electrónico válido.';
+        } else if (fieldName === 'password') {
+            if (input.validity.tooShort) {
+                message = 'La contraseña debe tener al menos 8 caracteres.';
+            } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/.test(input.value)) {
+                message = 'Debe incluir al menos una mayúscula, una minúscula y un número.';
+            }
+        }
+
+        errorMessages[fieldName].textContent = message;
+        if (message) {
+            input.setAttribute('aria-invalid', 'true');
+            return false;
+        }
+
+        input.removeAttribute('aria-invalid');
+        return true;
     };
 
     const setMode = (nextMode) => {
@@ -28,10 +76,9 @@ document.addEventListener('DOMContentLoaded', () => {
         nameField.hidden = !isRegister;
         nameInput.required = isRegister;
         nameInput.disabled = !isRegister;
-        validateName();
+        Object.keys(fields).forEach(clearError);
         passwordInput.autocomplete = isRegister ? 'new-password' : 'current-password';
         title.textContent = isRegister ? 'Crea tu cuenta' : 'Inicia sesión';
-        eyebrow.textContent = isRegister ? 'EMPIEZA A ORGANIZARTE' : 'BIENVENIDO DE VUELTA';
         description.textContent = isRegister
             ? 'Crea tu cuenta y dale movimiento a tus proyectos.'
             : 'Accede a tu planner personal y continúa donde lo dejaste.';
@@ -43,12 +90,17 @@ document.addEventListener('DOMContentLoaded', () => {
         status.textContent = '';
     };
 
+    setMode('login');
+
     loginTab.addEventListener('click', () => setMode('login'));
     registerTab.addEventListener('click', () => setMode('register'));
-    nameInput.addEventListener('input', validateName);
 
-    form.addEventListener('input', () => {
-        status.textContent = '';
+    Object.keys(fields).forEach((fieldName) => {
+        fields[fieldName].addEventListener('input', () => {
+            validateField(fieldName);
+            status.textContent = '';
+        });
+        fields[fieldName].addEventListener('change', () => validateField(fieldName));
     });
 
     passwordToggle.addEventListener('click', () => {
@@ -59,18 +111,44 @@ document.addEventListener('DOMContentLoaded', () => {
         passwordToggle.querySelector('i').className = isVisible ? 'bi bi-eye' : 'bi bi-eye-slash';
     });
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        validateName();
-        if (!form.checkValidity()) {
-            form.reportValidity();
+        status.textContent = '';
+        const invalidFields = Object.keys(fields).filter(
+            (fieldName) => !validateField(fieldName)
+        );
+        if (invalidFields.length) {
+            fields[invalidFields[0]].focus();
             return;
         }
 
-        emailInput.value = emailInput.value.trim();
-        if (mode === 'register') {
-            nameInput.value = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        const payload = mode === 'register'
+            ? { name: nameInput.value.trim(), email, password }
+            : { email, password };
+
+        const endpoint = mode === 'register' ? '/auth/register' : '/auth/login';
+
+        try {
+            submitButton.disabled = true;
+            const response = await apiFetch(endpoint, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            localStorage.setItem('token', response.token);
+            localStorage.setItem('user', JSON.stringify({
+                name: response.name,
+                email: response.email
+            }));
+
+            window.location.href = './planner.html';
+        } catch (error) {
+            console.error('Error de autenticación:', error);
+            status.textContent = error.message || 'No se pudo completar la operación. Verifica tus datos.';
+        } finally {
+            submitButton.disabled = false;
         }
-        status.textContent = 'La autenticación aún no está conectada. Tus datos no se enviaron.';
     });
 });
